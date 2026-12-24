@@ -1,0 +1,4 @@
+const V='puerta-1',L=['./','index.html','puerta.js','puerta.css','manifest.webmanifest','i192.png','i180.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L)).then(()=>skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('puerta-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith((async()=>{const c=await caches.open(V),h=await c.match(e.request,{ignoreSearch:true});const n=fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r});if(h){n.catch(()=>{});return h}try{return await n}catch(x){return e.request.mode==='navigate'?c.match('index.html'):Response.error()}})())});
